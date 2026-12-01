@@ -10,17 +10,17 @@ import os
 
 # Function to authenticate user
 def authenticate_user(username, password):
-    # conn = sqlite3.connect('obd_data.db')
-    # cursor = conn.cursor()
-    # cursor.execute('SELECT id, password FROM users WHERE username = ?', (username,))
-    # user = cursor.fetchone()
-    # conn.close()
+    conn = sqlite3.connect('obd_data.db')
+    cursor = conn.cursor()
+    cursor.execute('SELECT id, password FROM users WHERE username = ?', (username,))
+    user = cursor.fetchone()
+    conn.close()
 
-    # if user:
-    user_id, hashed_password = 1, b'$2b$12$.J/6wuzG0kDYwVkIwa9/Y.lk13g3bRUBn./JjiA6.tGXKXGg87dWO'
-    # if bcrypt.checkpw(password.encode('utf-8'), hashed_password):
-    return user_id
-    # return None
+    if user:
+        user_id, hashed_password = user
+        if bcrypt.checkpw(password.encode('utf-8'), hashed_password):
+            return user_id
+    return None
 
 # Function to retrieve the latest 20 OBD-II entries for the logged-in user
 def get_latest_obd_data(user_id):

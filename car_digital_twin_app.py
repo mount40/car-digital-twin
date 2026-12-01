@@ -1,3 +1,4 @@
+import os
 import asyncio
 import websockets
 import json
@@ -41,14 +42,16 @@ def init_db():
         SELECT * FROM users WHERE username = ?
     ''', ('admin',))
     if cursor.fetchone() is None:
-        # Hash the default password (new complex password: "boogy332!")
-        hashed_password = bcrypt.hashpw('boogy332!'.encode('utf-8'), bcrypt.gensalt())
+        admin_password = os.environ.get("CDT_ADMIN_PASSWORD")
+        if not admin_password:
+            raise SystemExit("Set CDT_ADMIN_PASSWORD to create the initial admin account.")
+        hashed_password = bcrypt.hashpw(admin_password.encode('utf-8'), bcrypt.gensalt())
         cursor.execute('''
             INSERT INTO users (username, password)
             VALUES (?, ?)
         ''', ('admin', hashed_password))
         conn.commit()
-        print("Admin account created with default credentials: username: admin, password: boogy332!")
+        print("Admin account created (username: admin, password from CDT_ADMIN_PASSWORD)")
 
     conn.close()
 
